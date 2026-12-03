@@ -24,6 +24,7 @@
   <div class="shell nav__in">
     <a class="brand" href="#top"><img src="assets/logo.png" alt="Awign" /></a>
     <div class="nav__tools">
+      <a class="btn btn--line nav__line" id="nav-line" target="_blank" rel="noopener" onclick="track('community_nav')" hidden></a>
       <div class="seg" role="group" aria-label="Language">
         <button type="button" id="l-ja" class="on" onclick="setLang('ja')" lang="ja"><span class="l-full">日本語</span><span class="l-short">JA</span></button>
         <button type="button" id="l-en" onclick="setLang('en')" lang="en"><span class="l-full">English</span><span class="l-short">EN</span></button>
@@ -72,9 +73,6 @@
         </div>
       </div>
     </div>
-    <div class="shell">
-      <div class="start card card--edge rv" id="start-box"></div>
-    </div>
   </header>
 
   <!-- ================= MINUTE APP ================= -->
@@ -98,6 +96,13 @@
           </p>
         </div>
       </div>
+    </div>
+  </section>
+
+  <!-- ================= START: organization code (after the app explanation) ================= -->
+  <section class="sec sec--tint sec--start" id="start">
+    <div class="shell">
+      <div class="start card card--edge rv" id="start-box"></div>
     </div>
   </section>
 
@@ -180,43 +185,6 @@
     </div>
   </section>
 
-  <!-- ================= DO / DON'T ================= -->
-  <section class="sec sec--tint" id="standards">
-    <div class="shell">
-      <div class="head rv">
-        <h2 data-i18n="ddTitle"></h2>
-        <p data-i18n="ddBody"></p>
-      </div>
-      <div class="dd">
-        <div class="dd__col dd--good card card--edge card--spot rv">
-          <h3 data-i18n="doTitle"></h3>
-          <ul id="do-list"></ul>
-        </div>
-        <div class="dd__col dd--bad card card--spot rv">
-          <h3 data-i18n="dontTitle"></h3>
-          <ul id="dont-list"></ul>
-        </div>
-      </div>
-      <p class="dd__note rv" data-i18n="ddNote"></p>
-    </div>
-  </section>
-
-  <!-- ================= QUIZ ================= -->
-  <section class="sec">
-    <div class="shell">
-      <div class="head rv">
-        <h2 data-i18n="quizTitle"></h2>
-        <p data-i18n="quizBody"></p>
-      </div>
-      <div class="meter rv">
-        <span id="q-count">0/5</span>
-        <span data-i18n="quizProgress"></span>
-        <span class="track"><span class="fill" id="q-fill"></span></span>
-      </div>
-      <div class="quiz" id="quiz"></div>
-    </div>
-  </section>
-
   <!-- ================= FAQ ================= -->
   <section class="sec sec--tint" id="faq">
     <div class="shell">
@@ -244,7 +212,6 @@
           <li><a href="#app" data-i18n="fApp"></a></li>
           <li><a href="#pay" data-i18n="fPay"></a></li>
           <li><a href="#training" data-i18n="fTraining"></a></li>
-          <li><a href="#standards" data-i18n="fStandards"></a></li>
           <li><a href="#faq" data-i18n="fQuestions"></a></li>
         </ul>
       </div>
