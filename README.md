@@ -18,6 +18,7 @@ Static HTML/CSS/JS. No build step. Deploy as its own Vercel project so the LATAM
 |---|---|---|
 | `ORG_CODE` | Japan Minute organization code (from the Fusion team) | 組織コード：準備中 |
 | `COMMUNITY_URL` | LINE Official Account add-friend link (`https://lin.ee/...`) | Grey "LINE公式アカウント（準備中）" button |
+| `RATE_JPY` | Pay per approved hour in yen, e.g. `1500` | 「○○円」 in the first hero card |
 | `PAY_ACCOUNTS` | Payout options, e.g. `[{ name: "銀行振込", preferred: true }]` | お支払い方法：準備中 |
 | `SOCIAL` | Instagram / X links for the Japan account | Icons hidden |
 

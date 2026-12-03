@@ -162,6 +162,13 @@
     });
   }
 
+  // Hourly rate in yen, or 「○○円」 until CONFIG.RATE_JPY is set.
+  function rateText() {
+    if (!CONFIG.RATE_JPY) return t().rateSoon;
+    var n = Number(CONFIG.RATE_JPY).toLocaleString("ja-JP");
+    return lang === "ja" ? n + "円" : "¥" + n;
+  }
+
   /* ---------------- renderers ---------------- */
 
   function renderText() {
@@ -169,7 +176,7 @@
     var nodes = document.querySelectorAll("[data-i18n]");
     for (var i = 0; i < nodes.length; i++) {
       var v = t()[nodes[i].getAttribute("data-i18n")];
-      if (typeof v === "string") nodes[i].textContent = v;
+      if (typeof v === "string") nodes[i].textContent = v.replace("{rate}", rateText());
     }
     LANGS.forEach(function (l) {
       document.getElementById("l-" + l).classList.toggle("on", l === lang);
@@ -197,6 +204,7 @@
       '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>';
 
     var doHost = document.getElementById("do-list");
+    if (!doHost) return; // section removed from the page
     doHost.innerHTML = "";
     t().do.forEach(function (item) {
       var li = document.createElement("li");
@@ -257,6 +265,7 @@
 
   function renderQuiz() {
     var host = document.getElementById("quiz");
+    if (!host) return; // section removed from the page
     host.innerHTML = "";
     answered = new Array(t().quiz.length).fill(false);
 
@@ -376,7 +385,7 @@
       "<li><b>" + esc(t().startNewQ) + "</b> " + esc(t().startNewA) + "</li>" +
       "<li><b>" + esc(t().startOldQ) + "</b> " + esc(t().startOldA) + "</li>" +
       "</ul>" +
-      '<p class="start__soon">' + esc(t().startCommercial) + "</p>" +
+      (t().startCommercial ? '<p class="start__soon">' + esc(t().startCommercial) + "</p>" : "") +
       '<div class="start__cta">' + communityLink("", "community_start") + "</div>";
   }
 
@@ -418,12 +427,16 @@
   }
 
   function renderPhones() {
-    document.getElementById("phones").innerHTML = CONFIG.PHONES.map(function (p) {
+    var phones = Array.isArray(CONFIG.PHONES) ? CONFIG.PHONES : CONFIG.PHONES[lang] || CONFIG.PHONES.ja;
+    document.getElementById("phones").innerHTML = phones.map(function (p) {
       return "<span>" + esc(p) + "</span>";
     }).join("");
   }
 
   function wireLinks() {
+    var nl = document.getElementById("nav-line");
+    if (CONFIG.COMMUNITY_URL) { nl.href = CONFIG.COMMUNITY_URL; nl.innerHTML = LINE_ICON + esc(t().navLine); nl.hidden = false; }
+    else nl.hidden = true;
     var fc = document.getElementById("f-contact");
     if (CONFIG.COMMUNITY_URL) fc.href = CONFIG.COMMUNITY_URL;
     else { fc.removeAttribute("href"); fc.textContent = t().communitySoon; }
