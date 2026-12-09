@@ -427,7 +427,7 @@ const CONFIG = {
   // Google Apps Script web-app URL that saves sign-ups to the Google Sheet
   // (see apps-script/README.md). Ends in /exec. Blank = the form is not
   // saved anywhere, but the visitor still gets the LINE link.
-  GAS_URL: "",
+  GAS_URL: "https://script.google.com/macros/s/AKfycbz76hyct9458Rf28lbhWoZ7kxBAlypl05sekKEtfYEKXlzIVyrD0lEQEgnHDstt4T30/exec",
 
   // Date of the Terms/Privacy Policy the visitor agreed to (saved with each sign-up).
   LEGAL_VERSION: "2026-12-09",
