@@ -32,14 +32,15 @@
       .replace(/>/g, "&gt;");
   }
 
-  // LINE Official Account button; shows 「準備中」 until the link is set.
+  // LINE button. It never links to LINE directly: it opens the sign-up form,
+  // and the add-friend link/QR only appear once the form has been sent.
   function communityLink(cls, ev) {
     if (!CONFIG.COMMUNITY_URL) {
       return '<span class="btn btn--line is-soon ' + (cls || "") + '" aria-disabled="true">' +
         LINE_ICON + esc(t().communitySoon) + "</span>";
     }
-    return '<a class="btn btn--line ' + (cls || "") + '" href="' + CONFIG.COMMUNITY_URL + '" target="_blank" rel="noopener" onclick="track(\'' + ev + '\')">' +
-      LINE_ICON + esc(t().communityCta) + "</a>";
+    return '<button type="button" class="btn btn--line ' + (cls || "") + '" onclick="openJoin(\'' + ev + '\')">' +
+      LINE_ICON + esc(t().communityCta) + "</button>";
   }
 
   // The organization code with a copy button (start box and app step 3).
@@ -435,14 +436,246 @@
 
   function wireLinks() {
     var nl = document.getElementById("nav-line");
-    if (CONFIG.COMMUNITY_URL) { nl.href = CONFIG.COMMUNITY_URL; nl.innerHTML = LINE_ICON + esc(t().navLine); nl.hidden = false; }
+    if (CONFIG.COMMUNITY_URL) { nl.innerHTML = LINE_ICON + esc(t().navLine); nl.hidden = false; }
     else nl.hidden = true;
     var fc = document.getElementById("f-contact");
-    if (CONFIG.COMMUNITY_URL) fc.href = CONFIG.COMMUNITY_URL;
-    else { fc.removeAttribute("href"); fc.textContent = t().communitySoon; }
+    if (CONFIG.COMMUNITY_URL) {
+      fc.href = "#join";
+      fc.removeAttribute("target");
+      fc.onclick = function (e) { e.preventDefault(); openJoin("community_footer"); };
+    } else { fc.removeAttribute("href"); fc.textContent = t().communitySoon; }
     document.getElementById("f-official").href = CONFIG.OFFICIAL_PAGE_URL;
     document.getElementById("f-about").href = CONFIG.ABOUT_URL;
   }
+
+  /* ---------------- sign-up form → LINE ---------------- */
+
+  var JOINED_KEY = "awign_joined";
+  var joinState = { open: false, view: "form", source: "", values: {} };
+  var lastFocus = null;
+
+  function hasJoined() {
+    try { return localStorage.getItem(JOINED_KEY) === "1"; } catch (e) { return false; }
+  }
+
+  function options(list, selected) {
+    return '<option value="">' + esc(t().fSelect) + "</option>" + list.map(function (o, i) {
+      // Values are sent in Japanese regardless of page language, so the sheet stays consistent.
+      return '<option value="' + i + '"' + (String(selected) === String(i) ? " selected" : "") + ">" + esc(o) + "</option>";
+    }).join("");
+  }
+
+  function field(id, label, control, help, optional) {
+    return '<div class="jf__f" data-f="' + id + '">' +
+      '<label for="jf-' + id + '">' + esc(label) + (optional ? "" : ' <span class="jf__req">' + esc(t().fRequired) + "</span>") + "</label>" +
+      control +
+      (help ? '<p class="jf__help">' + esc(help) + "</p>" : "") +
+      '<p class="jf__err" id="jf-' + id + '-err" aria-live="polite"></p></div>';
+  }
+
+  function formHtml() {
+    var v = joinState.values;
+    function sel(id, list, opt) {
+      return field(id, t()[{ pref: "fPref", age: "fAge", phone: "fPhone", mount: "fMount", source: "fSource" }[id]],
+        '<select id="jf-' + id + '" name="' + id + '"' + (opt ? "" : " required") + ">" + options(list, v[id]) + "</select>",
+        id === "age" ? t().fAgeHelp : "", opt);
+    }
+    return '<form class="jf" id="jf" novalidate>' +
+      field("name", t().fName, '<input id="jf-name" name="name" type="text" maxlength="60" autocomplete="name" required placeholder="' + esc(t().fNamePh) + '" value="' + esc(v.name || "") + '" />') +
+      field("email", t().fEmail, '<input id="jf-email" name="email" type="email" maxlength="120" autocomplete="email" inputmode="email" required placeholder="' + esc(t().fEmailPh) + '" value="' + esc(v.email || "") + '" />', t().fEmailHelp) +
+      '<div class="jf__row">' + sel("pref", t().prefs) + sel("age", t().optAges) + "</div>" +
+      '<div class="jf__row">' + sel("phone", t().optPhones) + sel("mount", t().optMounts) + "</div>" +
+      sel("source", t().optSources, true) +
+      // Honeypot: real people never see or fill this.
+      '<div class="jf__hp" aria-hidden="true"><label>Website<input type="text" name="website" tabindex="-1" autocomplete="off" /></label></div>' +
+      '<div class="jf__f jf__consent" data-f="consent"><label class="jf__check"><input type="checkbox" id="jf-consent" name="consent"' + (v.consent ? " checked" : "") + " required /><span>" +
+      esc(t().fConsent).replace(esc(lang === "ja" ? "利用規約" : "Terms of Use"), '<a href="terms.html" target="_blank" rel="noopener">' + esc(lang === "ja" ? "利用規約" : "Terms of Use") + "</a>")
+        .replace(esc(lang === "ja" ? "プライバシーポリシー" : "Privacy Policy"), '<a href="privacy.html" target="_blank" rel="noopener">' + esc(lang === "ja" ? "プライバシーポリシー" : "Privacy Policy") + "</a>") +
+      '</span></label><p class="jf__err" id="jf-consent-err" aria-live="polite"></p></div>' +
+      '<p class="jf__err jf__err--send" id="jf-send-err" role="alert"></p>' +
+      '<button type="submit" class="btn btn--line btn--wide btn--lg" id="jf-submit">' + LINE_ICON + "<span>" + esc(t().fSubmit) + "</span></button>" +
+      "</form>";
+  }
+
+  function doneHtml() {
+    return '<div class="jd">' +
+      '<div class="jd__ok"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></div>' +
+      "<h2 id=\"join-title\">" + esc(t().doneTitle) + "</h2><p>" + esc(t().doneBody) + "</p>" +
+      '<a class="btn btn--line btn--wide btn--lg jd__btn" href="' + CONFIG.COMMUNITY_URL + '" target="_blank" rel="noopener" onclick="track(\'line_add_friend\', { from: \'' + esc(joinState.source) + '\' })">' + LINE_ICON + esc(t().doneBtn) + "</a>" +
+      (CONFIG.LINE_QR ? '<div class="jd__qr"><img src="' + CONFIG.LINE_QR + '" alt="LINE QR" width="200" height="200" /><p>' + esc(t().doneQr) + "</p></div>" : "") +
+      '<p class="jd__note">' + esc(t().doneNote) + "</p></div>";
+  }
+
+  function renderJoin() {
+    var host = document.getElementById("join");
+    if (!host) return;
+    var body = joinState.view === "done" ? doneHtml()
+      : '<h2 id="join-title">' + esc(t().joinTitle) + '</h2><p class="join__lede">' + esc(t().joinLede) + "</p>" + formHtml();
+    host.innerHTML =
+      '<div class="join__back" data-close></div>' +
+      '<div class="join__box card card--edge" role="dialog" aria-modal="true" aria-labelledby="join-title">' +
+      '<button type="button" class="join__x" data-close aria-label="' + esc(t().joinClose) + '">' +
+      '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>' +
+      body + "</div>";
+    host.querySelectorAll("[data-close]").forEach(function (el) { el.addEventListener("click", closeJoin); });
+    var form = document.getElementById("jf");
+    if (form) {
+      form.addEventListener("submit", submitJoin);
+      form.addEventListener("input", function (e) {
+        var f = e.target.name;
+        if (!f) return;
+        joinState.values[f] = e.target.type === "checkbox" ? e.target.checked : e.target.value;
+        setErr(f, "");
+      });
+      form.addEventListener("change", function (e) {
+        var f = e.target.name;
+        if (!f) return;
+        joinState.values[f] = e.target.type === "checkbox" ? e.target.checked : e.target.value;
+        setErr(f, "");
+      });
+    }
+  }
+
+  function setErr(f, msg) {
+    var el = document.getElementById("jf-" + f + "-err");
+    if (el) el.textContent = msg;
+    var wrap = document.querySelector('.jf__f[data-f="' + f + '"]');
+    if (wrap) wrap.classList.toggle("is-err", !!msg);
+  }
+
+  window.openJoin = function (source) {
+    if (!CONFIG.COMMUNITY_URL) return;
+    lastFocus = document.activeElement;
+    joinState.open = true;
+    joinState.source = source || "";
+    joinState.view = hasJoined() ? "done" : "form";
+    renderJoin();
+    var host = document.getElementById("join");
+    host.hidden = false;
+    document.documentElement.classList.add("join-open");
+    requestAnimationFrame(function () { host.classList.add("is-open"); });
+    var first = host.querySelector(joinState.view === "done" ? ".jd__btn" : "#jf-name");
+    if (first) first.focus({ preventScroll: true });
+    track("join_open", { from: joinState.source, view: joinState.view });
+  };
+
+  function closeJoin() {
+    var host = document.getElementById("join");
+    joinState.open = false;
+    host.classList.remove("is-open");
+    host.hidden = true;
+    document.documentElement.classList.remove("join-open");
+    if (lastFocus && lastFocus.focus) lastFocus.focus({ preventScroll: true });
+  }
+
+  function validate(form) {
+    var ok = true;
+    var tt = t();
+    ["name", "email", "pref", "age", "phone", "mount"].forEach(function (f) {
+      var el = form.elements[f];
+      var val = (el.value || "").trim();
+      var msg = "";
+      if (!val) msg = tt.errRequired;
+      else if (f === "email" && !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(val)) msg = tt.errEmail;
+      setErr(f, msg);
+      if (msg) ok = false;
+    });
+    var c = form.elements.consent.checked;
+    setErr("consent", c ? "" : tt.errConsent);
+    if (!c) ok = false;
+    if (!ok) {
+      var bad = form.querySelector(".is-err input, .is-err select");
+      if (bad) bad.focus();
+    }
+    return ok;
+  }
+
+  function utm() {
+    var out = {};
+    try {
+      var q = new URLSearchParams(location.search);
+      ["utm_source", "utm_medium", "utm_campaign", "utm_content", "fbclid"].forEach(function (k) {
+        if (q.get(k)) out[k] = q.get(k).slice(0, 200);
+      });
+    } catch (e) {}
+    return out;
+  }
+
+  function submitJoin(e) {
+    e.preventDefault();
+    var form = e.target;
+    document.getElementById("jf-send-err").textContent = "";
+    if (!validate(form)) { track("join_invalid"); return; }
+
+    var ja = I18N.ja;
+    function pick(list, f) { var i = form.elements[f].value; return i === "" ? "" : list[Number(i)]; }
+    var data = Object.assign({
+      name: form.elements.name.value.trim(),
+      email: form.elements.email.value.trim(),
+      prefecture: pick(ja.prefs, "pref"),
+      age: pick(ja.optAges, "age"),
+      phone_model: pick(ja.optPhones, "phone"),
+      head_mount: pick(ja.optMounts, "mount"),
+      heard_from: pick(ja.optSources, "source"),
+      consent: "yes",
+      consent_version: CONFIG.LEGAL_VERSION || "",
+      lang: lang,
+      source_button: joinState.source,
+      page: location.origin + location.pathname,
+      website: form.elements.website.value,
+    }, utm());
+
+    var btn = document.getElementById("jf-submit");
+    btn.disabled = true;
+    btn.querySelector("span").textContent = t().fSending;
+
+    function success() {
+      try { localStorage.setItem(JOINED_KEY, "1"); } catch (err) {}
+      joinState.view = "done";
+      joinState.values = {};
+      renderJoin();
+      var b = document.querySelector("#join .jd__btn");
+      if (b) b.focus({ preventScroll: true });
+      track("join_success", { from: joinState.source });
+    }
+    function fail() {
+      btn.disabled = false;
+      btn.querySelector("span").textContent = t().fSubmit;
+      document.getElementById("jf-send-err").textContent = t().errSend;
+      track("join_error");
+    }
+
+    if (!CONFIG.GAS_URL) {
+      console.warn("[join] CONFIG.GAS_URL is blank, so this sign-up was not saved.", data);
+      success();
+      return;
+    }
+
+    // Apps Script web apps don't send CORS headers, so post a simple form body
+    // in no-cors mode: the browser can't read the reply, but a resolved
+    // request means it reached Google.
+    var ctrl = "AbortController" in window ? new AbortController() : null;
+    var timer = setTimeout(function () { if (ctrl) ctrl.abort(); }, 20000);
+    fetch(CONFIG.GAS_URL, {
+      method: "POST",
+      mode: "no-cors",
+      body: new URLSearchParams(data),
+      signal: ctrl ? ctrl.signal : undefined,
+    }).then(function () { clearTimeout(timer); success(); }, function () { clearTimeout(timer); fail(); });
+  }
+
+  document.addEventListener("keydown", function (e) {
+    if (!joinState.open) return;
+    if (e.key === "Escape") { closeJoin(); return; }
+    if (e.key === "Tab") {
+      var box = document.querySelector("#join .join__box");
+      var items = box.querySelectorAll("a[href], button:not([disabled]), input:not([tabindex='-1']), select");
+      if (!items.length) return;
+      var first = items[0], last = items[items.length - 1];
+      if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+      else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+    }
+  });
 
   /* ---------------- interaction polish ---------------- */
 
@@ -509,6 +742,7 @@
     renderSocial();
     renderPhones();
     wireLinks();
+    if (joinState.open) renderJoin();
 
     renderFeature("v-hero", CONFIG.VIDEO.hero[lang]);
     renderFeature("v-app", CONFIG.VIDEO.app[lang]);
@@ -564,5 +798,7 @@
   document.addEventListener("DOMContentLoaded", function () {
     renderAll();
     track("page_view");
+    // Links like awign-jp.example/#join (e.g. from an ad) open the form straight away.
+    if (location.hash === "#join") openJoin("url_hash");
   });
 })();

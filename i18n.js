@@ -147,7 +147,7 @@ const I18N = {
     "fTerms": "利用規約",
     "footRights": "© 2026 Awign AI Operations. マイナビグループ. All rights reserved.",
     "startTitle": "組織コードで今日から始められます",
-    "startBody": "応募フォームも面接もありません。Minuteをインストールし、このコードを入力して撮影を始めましょう。",
+    "startBody": "面接はありません。かんたんな参加登録のあと、Minuteをインストールし、このコードを入力して撮影を始めましょう。",
     "codeLabel": "組織コード",
     "copy": "コピー",
     "copied": "コピーしました",
@@ -163,6 +163,40 @@ const I18N = {
     "navLine": "LINEに参加",
     "rateSoon": "○○円",
     "communitySoon": "LINE公式アカウント（準備中）",
+    "heroCta": "参加登録する",
+    "joinTitle": "参加登録",
+    "joinLede": "かんたんな登録フォームです（約1分）。送信後に、LINE公式アカウントの友だち追加リンクが表示されます。電話番号やLINE IDの入力は不要です。",
+    "fName": "お名前（ニックネーム可）",
+    "fNamePh": "例：山田 花子",
+    "fEmail": "メールアドレス",
+    "fEmailPh": "例：hanako@example.com",
+    "fEmailHelp": "Minuteアプリの登録に使う予定のメールアドレスをご入力ください。",
+    "fPref": "お住まいの都道府県",
+    "fAge": "年齢",
+    "fAgeHelp": "18歳以上の方のみご参加いただけます。",
+    "fPhone": "撮影に使うスマートフォン",
+    "fMount": "スマホ用ヘッドマウント",
+    "fSource": "この仕事を知ったきっかけ（任意）",
+    "fConsent": "利用規約およびプライバシーポリシー（外国にある第三者への個人データの提供を含む）を読み、内容に同意します。",
+    "fSelect": "選択してください",
+    "fSubmit": "登録してLINEへ進む",
+    "fSending": "送信中…",
+    "fRequired": "必須",
+    "errRequired": "この項目を入力してください。",
+    "errEmail": "メールアドレスの形式が正しくありません。",
+    "errConsent": "続行するには、利用規約とプライバシーポリシーへの同意が必要です。",
+    "errSend": "送信できませんでした。通信環境をご確認のうえ、もう一度お試しください。",
+    "joinClose": "閉じる",
+    "doneTitle": "ご登録ありがとうございます",
+    "doneBody": "最後に、LINE公式アカウントを友だち追加してください。担当者から1対1でご案内をお送りします。",
+    "doneBtn": "LINEで友だち追加",
+    "doneQr": "パソコンでご覧の方は、スマートフォンのLINEでこのQRコードを読み取ってください。",
+    "doneNote": "友だち追加後、あいさつメッセージの質問にお答えください。",
+    "optAges": ["18〜24歳", "25〜34歳", "35〜44歳", "45〜54歳", "55歳以上"],
+    "optPhones": ["iPhone 12以降", "Pixel 6以降", "Galaxy S21以降", "その他・わからない"],
+    "optMounts": ["持っている", "持っていない（購入予定）", "持っていない・検討中"],
+    "optSources": ["Instagram", "Facebook", "知人・家族の紹介", "その他"],
+    "prefs": ["北海道", "青森県", "岩手県", "宮城県", "秋田県", "山形県", "福島県", "茨城県", "栃木県", "群馬県", "埼玉県", "千葉県", "東京都", "神奈川県", "新潟県", "富山県", "石川県", "福井県", "山梨県", "長野県", "岐阜県", "静岡県", "愛知県", "三重県", "滋賀県", "京都府", "大阪府", "兵庫県", "奈良県", "和歌山県", "鳥取県", "島根県", "岡山県", "広島県", "山口県", "徳島県", "香川県", "愛媛県", "高知県", "福岡県", "佐賀県", "長崎県", "熊本県", "大分県", "宮崎県", "鹿児島県", "沖縄県"],
     "wiseCta": ""
   },
 
@@ -307,7 +341,7 @@ const I18N = {
     "fTerms": "Terms",
     "footRights": "© 2026 Awign AI Operations. Part of the Mynavi Group. All rights reserved.",
     "startTitle": "Start today with our organization code",
-    "startBody": "No sign-up form, no interview. Install Minute, enter this code and start recording.",
+    "startBody": "No interview. Fill in the short sign-up form, install Minute, enter this code and start recording.",
     "codeLabel": "Organization code",
     "copy": "Copy",
     "copied": "Copied",
@@ -323,6 +357,40 @@ const I18N = {
     "navLine": "Join on LINE",
     "rateSoon": "¥○○",
     "communitySoon": "LINE account (coming soon)",
+    "heroCta": "Sign up",
+    "joinTitle": "Sign up",
+    "joinLede": "A short form (about 1 minute). After you send it, you'll see the link to add our LINE Official Account. We never ask for your phone number or LINE ID.",
+    "fName": "Name (a nickname is fine)",
+    "fNamePh": "e.g. Hanako Yamada",
+    "fEmail": "Email address",
+    "fEmailPh": "e.g. hanako@example.com",
+    "fEmailHelp": "Use the email you plan to sign up to the Minute app with.",
+    "fPref": "Prefecture you live in",
+    "fAge": "Age",
+    "fAgeHelp": "You must be 18 or older to take part.",
+    "fPhone": "Smartphone you will record with",
+    "fMount": "Phone head mount",
+    "fSource": "How did you hear about us? (optional)",
+    "fConsent": "I have read and agree to the Terms of Use and the Privacy Policy, including the transfer of personal data to third parties outside Japan.",
+    "fSelect": "Please choose",
+    "fSubmit": "Sign up and continue to LINE",
+    "fSending": "Sending…",
+    "fRequired": "Required",
+    "errRequired": "Please fill in this field.",
+    "errEmail": "Please enter a valid email address.",
+    "errConsent": "Please agree to the Terms of Use and Privacy Policy to continue.",
+    "errSend": "We couldn't send the form. Please check your connection and try again.",
+    "joinClose": "Close",
+    "doneTitle": "Thanks for signing up",
+    "doneBody": "One last step: add our LINE Official Account as a friend. Our team will guide you one-to-one there.",
+    "doneBtn": "Add us on LINE",
+    "doneQr": "On a computer? Scan this QR code with LINE on your phone.",
+    "doneNote": "After adding us, please answer the questions in the greeting message.",
+    "optAges": ["18–24", "25–34", "35–44", "45–54", "55 or older"],
+    "optPhones": ["iPhone 12 or newer", "Pixel 6 or newer", "Galaxy S21 or newer", "Other / not sure"],
+    "optMounts": ["I have one", "Not yet (will buy one)", "Not yet / still deciding"],
+    "optSources": ["Instagram", "Facebook", "Friend or family", "Other"],
+    "prefs": ["北海道", "青森県", "岩手県", "宮城県", "秋田県", "山形県", "福島県", "茨城県", "栃木県", "群馬県", "埼玉県", "千葉県", "東京都", "神奈川県", "新潟県", "富山県", "石川県", "福井県", "山梨県", "長野県", "岐阜県", "静岡県", "愛知県", "三重県", "滋賀県", "京都府", "大阪府", "兵庫県", "奈良県", "和歌山県", "鳥取県", "島根県", "岡山県", "広島県", "山口県", "徳島県", "香川県", "愛媛県", "高知県", "福岡県", "佐賀県", "長崎県", "熊本県", "大分県", "宮崎県", "鹿児島県", "沖縄県"],
     "wiseCta": ""
   }
 };
@@ -351,6 +419,18 @@ const CONFIG = {
 
   // LINE Official Account add-friend link (https://lin.ee/...). Blank = 準備中.
   COMMUNITY_URL: "https://line.me/R/ti/p/@775evhxu",
+
+  // Every LINE button opens the sign-up form first; the add-friend link and
+  // QR only appear after the form is sent. QR image for desktop visitors:
+  LINE_QR: "assets/img/line-qr.png",
+
+  // Google Apps Script web-app URL that saves sign-ups to the Google Sheet
+  // (see apps-script/README.md). Ends in /exec. Blank = the form is not
+  // saved anywhere, but the visitor still gets the LINE link.
+  GAS_URL: "https://script.google.com/macros/s/AKfycbz76hyct9458Rf28lbhWoZ7kxBAlypl05sekKEtfYEKXlzIVyrD0lEQEgnHDstt4T30/exec",
+
+  // Date of the Terms/Privacy Policy the visitor agreed to (saved with each sign-up).
+  LEGAL_VERSION: "2026-12-09",
 
   // Blank values hide the icon.
   SOCIAL: {
