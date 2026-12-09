@@ -24,7 +24,7 @@
   <div class="shell nav__in">
     <a class="brand" href="#top"><img src="assets/logo.png" alt="Awign" /></a>
     <div class="nav__tools">
-      <a class="btn btn--line nav__line" id="nav-line" target="_blank" rel="noopener" onclick="track('community_nav')" hidden></a>
+      <button type="button" class="btn btn--line nav__line" id="nav-line" onclick="openJoin('community_nav')" hidden></button>
       <div class="seg" role="group" aria-label="Language">
         <button type="button" id="l-ja" class="on" onclick="setLang('ja')" lang="ja"><span class="l-full">日本語</span><span class="l-short">JA</span></button>
         <button type="button" id="l-en" onclick="setLang('en')" lang="en"><span class="l-full">English</span><span class="l-short">EN</span></button>
@@ -46,6 +46,9 @@
       <div class="rv">
         <h1 data-i18n="heroTitle"></h1>
         <p class="lede" data-i18n="heroLede"></p>
+        <div class="hero__cta">
+          <button type="button" class="btn btn--primary btn--lg" onclick="openJoin('hero')" data-i18n="heroCta"></button>
+        </div>
       </div>
       <div class="rv">
         <div class="vid" id="v-hero"></div>
@@ -238,6 +241,9 @@
     <span data-i18n="footRights"></span>
   </div>
 </footer>
+
+<!-- Sign-up form (filled by script.js). The LINE link/QR only appear after it is sent. -->
+<div class="join" id="join" hidden></div>
 
 <script src="i18n.js"></script>
 <script src="script.js"></script>
